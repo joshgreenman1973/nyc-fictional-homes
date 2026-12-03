@@ -114,7 +114,7 @@
     document.getElementById('lede').innerHTML =
       `The homes come from <b>${works}</b> novels, stories, plays, films, television series and comics, set from the ${decadeOf(y0)}s to the present. Outside Manhattan there are ${outer}. ` +
       `For <b>${exact}</b> of them the work or its creator gives a street address or names the building. <b>${invented}</b> have addresses that do not exist. ` +
-      `In <b>${pairs.length}</b> cases a film or show shows a different building from the one the story names` + (outside ? `, and ${outside} of those buildings are not in New York at all.` : '.');
+      `In <b>${pairs.length}</b> cases a film or show shows a different building from the one the story names` + (outside ? `, and ${outside} of those buildings are outside New York.` : '.');
   }
 
   // ---------- decade chart ----------
