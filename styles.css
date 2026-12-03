@@ -111,3 +111,12 @@ img.pop{display:block;width:200px;height:112px;object-fit:cover;margin:0 0 6px}
 .pics figcaption a{color:var(--fg2)}
 .dbody blockquote.big{font-family:var(--display);font-variation-settings:'wdth' 88;font-size:1.3rem;line-height:1.38;border-left:4px solid var(--accent);padding-left:16px;margin:4px 0 6px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+
+/* the three sibling maps */
+.trio{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.trio span{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.trio a{text-decoration:none}
+.trio a.here{color:var(--fg);font-weight:700}
+.trio-lbl{opacity:.75}
+.dbody .onscreen{border:1px solid var(--line);padding:12px 14px;margin:6px 0 18px;font-size:.95rem}
+.dbody .onscreen a{color:var(--fg);text-decoration-color:var(--fg2)}

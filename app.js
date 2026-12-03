@@ -352,6 +352,7 @@
     el.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => openRecord(b.dataset.id, true)));
   }
 
+  let LINKS = { filmed: {} };
   // ---------- drawer ----------
   function markSvg(tier, color, size = 26) {
     const c = size / 2;
@@ -398,6 +399,7 @@
         ? (twin.outside_nyc ? `The building shown on screen is not in New York: ${esc(twin.address || '')}. ` : `On screen, the outside of this home is a different building: ${esc(twin.address || '')}. `) + `<button data-go="${twin.id}">See the filmed exterior</button>`
         : `The story itself puts this home at ${esc(twin.address || '')}. <button data-go="${twin.id}">See the story's address</button>`}</div>`;
     }
+    h += filmedHtml(r);
     if (r.notes) h += `<div class="narr"><h4>What is known</h4><p>${esc(r.notes)}</p></div>`;
     if (r.sources.length > 1) {
       h += `<div class="narr"><h4>Second source</h4></div>`;
@@ -417,6 +419,28 @@
     }
     try { history.replaceState(null, '', '#' + id); } catch (e) {}
   }
+  // ---------- links to the filming map (data/links.json, from nyc-on-screen/scripts/build_links.py) ----------
+  const SCREEN_URL = 'https://joshgreenman1973.github.io/nyc-on-screen/';
+  const normT = s => String(s || '').toLowerCase().trim().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
+  const milesBetween = (a, b, c, d) => {
+    const R = 3958.8, k = Math.PI / 180;
+    const x = Math.sin((c - a) * k / 2) ** 2 + Math.cos(a * k) * Math.cos(c * k) * Math.sin((d - b) * k / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(x));
+  };
+  function filmedHtml(r) {
+    const f = LINKS.filmed[normT(r.work)];
+    if (!f || !f.pts.length) return '';
+    const ver = r.medium === 'film' || r.medium === 'tv' ? 'It' : `The ${f.year} screen version`;
+    const n = f.pts.length;
+    let line = `${ver} was filmed at ${n === 1 ? 'one place' : n + ' places'} on the filming map`;
+    if (r.lat != null && PREC[r.precision].tier !== 'invented') {
+      const near = f.pts.map(p => ({ p, d: milesBetween(r.lat, r.lon, p[0], p[1]) })).sort((a, b) => a.d - b.d)[0];
+      const d = near.d < 0.1 ? 'less than a tenth of a mile' : `${near.d < 10 ? near.d.toFixed(1) : Math.round(near.d)} mile${near.d.toFixed(1) === '1.0' ? '' : 's'}`;
+      line += `. The nearest, ${esc(near.p[2])}, is ${d} from this ${r.kind === 'exterior' ? 'building' : 'home'}`;
+    }
+    return `<div class="onscreen">${line}. <a href="${SCREEN_URL}#q=${encodeURIComponent(f.title)}" target="_blank" rel="noopener">See where the cameras rolled</a></div>`;
+  }
+
   function closeDrawer() {
     const d = document.getElementById('drawer'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true');
   }
@@ -517,8 +541,10 @@
   Promise.all([
     fetch('data/homes.json').then(r => r.json()),
     fetch('data/media.json').then(r => r.ok ? r.json() : null).catch(() => null),
-  ]).then(([data, media]) => {
+    fetch('data/links.json').then(r => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([data, media, links]) => {
     if (media) MEDIA_DATA = media;
+    if (links) LINKS = links;
     document.getElementById('gal-more').addEventListener('click', () => { galleryAll = true; render(); });
     ALL = data.filter(r => PREC[r.precision] && MEDIA.some(m => m.k === r.medium));
     ALL.forEach(r => { (byKey[r.home_key] = byKey[r.home_key] || []).push(r); });
@@ -528,5 +554,8 @@
     render();
     const h = location.hash.slice(1);
     if (h && ALL.some(r => r.id === h)) setTimeout(() => openRecord(h, true), 600);
+    // #q=Taxi%20Driver runs a search (links from the sibling maps land here)
+    const qm = h.match(/^q=(.+)$/);
+    if (qm) { const q = decodeURIComponent(qm[1]); document.getElementById('q').value = q; state.q = q.toLowerCase(); render(); }
   });
 })();
